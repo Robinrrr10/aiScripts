@@ -1,6 +1,11 @@
 import os
 os.environ["VLLM_ENABLE_V1_MULTIPROCESSING"] = "0"
+
+#As we are running on a CPU, we can set the target device to CPU. This will allow vLLM to use the CPU for inference instead of the GPU. If you have a GPU, you can set this to "cuda" or "cuda:0" to use the first GPU.
+# For GPU below line was not needed, but for CPU it is needed to set the target device to CPU. This will allow vLLM to use the CPU for inference instead of the GPU. If you have a GPU, you can set this to "cuda" or "cuda:0" to use the first GPU.
 os.environ["VLLM_TARGET_DEVICE"] = "cpu"
+
+#Below are opt
 os.environ["VLLM_CPU_KVCACHE_SPACE"] = "2"       # Safe for 16 GB host / ~8 GB WSL RAM
 os.environ["VLLM_CPU_OMP_THREADS_BIND"] = "0-3"  # 1 thread per physical core (4 cores)
 
@@ -10,6 +15,8 @@ from vllm import LLM, SamplingParams
 model_id = "models/Qwen_Qwen2.5-0.5B-Instruct"
 
 start_time = time.perf_counter()
+#llm = LLM(model=model_id)
+#Commanded above and given below are some opt for CPU usage, memory and threads. The below is the default vLLM loading command.
 llm = LLM(
     model=model_id,
     dtype="float32",          # Native AVX2 speed on 4-core CPUs (~2 GB RAM)
@@ -29,6 +36,8 @@ settings = SamplingParams(temperature=0.0, max_tokens=200)
 prompt = "What is if __init__ in python?"
 messages = [{"role": "user", "content": prompt}]
 start_time = time.perf_counter()
+#result = llm.generate(messages, sampling_params=settings)
+#Commanded above and given below are some opt for CPU usage, memory and threads. The below is the default vLLM generation command.
 result = llm.chat(messages, sampling_params=settings)
 gen_time = time.perf_counter() - start_time
 print(f"Generation time: {gen_time} seconds")
